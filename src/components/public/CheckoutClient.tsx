@@ -242,7 +242,7 @@ export default function CheckoutClient(p: Props) {
                                         type="button"
                                         onClick={() => cart.setQty(l.id, l.qty - 1)}
                                         aria-label={`${t("remove")}: ${nm}`}
-                                        className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-primary text-primary active:scale-95"
+                                        className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary text-primary active:scale-95"
                                     >
                                         <IconMinus className="h-5 w-5" />
                                     </button>
@@ -253,7 +253,7 @@ export default function CheckoutClient(p: Props) {
                                         type="button"
                                         onClick={() => cart.setQty(l.id, l.qty + 1)}
                                         aria-label={`${t("add")}: ${nm}`}
-                                        className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white active:scale-95"
+                                        className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white active:scale-95"
                                     >
                                         <IconPlus className="h-5 w-5" />
                                     </button>
@@ -283,8 +283,8 @@ export default function CheckoutClient(p: Props) {
                                 onClick={() => setChosen(x)}
                                 aria-pressed={type === x}
                                 className={`min-h-[52px] rounded-xl border-2 px-2 text-sm font-bold ${type === x
-                                        ? "border-primary bg-primary text-white"
-                                        : "border-stone-300 bg-white text-stone-800"
+                                    ? "border-brand bg-brand text-white"
+                                    : "border-stone-300 bg-white text-stone-800"
                                     }`}
                             >
                                 {t(TYPE_KEY[x])}

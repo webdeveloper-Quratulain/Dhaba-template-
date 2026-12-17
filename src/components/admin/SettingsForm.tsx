@@ -20,6 +20,7 @@ interface Form {
     hero_url: string | null;
     primary_color: string;
     accent_color: string;
+    brand_color: string;
     phone: string;
     whatsapp: string;
     address_en: string;
@@ -52,6 +53,7 @@ function initial(e: Eatery): Form {
         hero_url: e.hero_url,
         primary_color: e.primary_color,
         accent_color: e.accent_color,
+        brand_color: e.brand_color ?? "#0F3D2E",
         phone: e.phone ?? "",
         whatsapp: e.whatsapp ?? "",
         address_en: e.address_en ?? "",
@@ -224,6 +226,7 @@ export default function SettingsForm({ eatery }: { eatery: Eatery }) {
             hero_url: f.hero_url,
             primary_color: f.primary_color,
             accent_color: f.accent_color,
+            brand_color: f.brand_color,
             phone: f.phone.trim() || null,
             whatsapp: f.whatsapp.trim() || null,
             address_en: f.address_en.trim() || null,
@@ -294,9 +297,13 @@ export default function SettingsForm({ eatery }: { eatery: Eatery }) {
                 <ImageUploader eateryId={eatery.id} folder="branding" value={f.logo_url} onChange={(u) => set("logo_url", u)} label="Logo (square works best)" maxSide={400} />
                 <ImageUploader eateryId={eatery.id} folder="branding" value={f.hero_url} onChange={(u) => set("hero_url", u)} label="Main photo for the home page" maxSide={1280} />
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-3">
                     <div>
-                        <label htmlFor="s-c1" className="label">Main color</label>
+                        <label htmlFor="s-c0" className="label">Header color</label>
+                        <input id="s-c0" type="color" value={f.brand_color} onChange={(e) => set("brand_color", e.target.value)} className="h-14 w-full cursor-pointer rounded-xl border border-stone-300 bg-white p-1" />
+                    </div>
+                    <div>
+                        <label htmlFor="s-c1" className="label">Button color</label>
                         <input id="s-c1" type="color" value={f.primary_color} onChange={(e) => set("primary_color", e.target.value)} className="h-14 w-full cursor-pointer rounded-xl border border-stone-300 bg-white p-1" />
                     </div>
                     <div>

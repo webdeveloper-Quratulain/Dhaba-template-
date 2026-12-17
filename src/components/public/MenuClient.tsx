@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import MenuItemCard from "./MenuItemCard";
 import { useLang } from "@/lib/i18n/LangProvider";
@@ -26,6 +26,7 @@ export default function MenuClient({
     const { setTableNo } = cart;
     const [q, setQ] = useState("");
     const [diet, setDiet] = useState<Diet>("all");
+    const [activeCat, setActiveCat] = useState("");
 
     // QR code link /menu?table=5 remembers the table for checkout
     useEffect(() => {
@@ -47,6 +48,27 @@ export default function MenuClient({
         .filter((g) => g.list.length > 0);
     const loose = filtered.filter((i) => !i.category_id);
 
+    // Highlight the category tab that is on screen
+    const groupKey = useMemo(() => groups.map((g) => g.c.id).join(","), [groups]);
+    useEffect(() => {
+        const ids = groupKey ? groupKey.split(",") : [];
+        if (ids.length === 0 || typeof IntersectionObserver === "undefined") return;
+        setActiveCat((cur) => (ids.includes(cur) ? cur : ids[0]));
+        const obs = new IntersectionObserver(
+            (entries) => {
+                for (const e of entries) {
+                    if (e.isIntersecting) setActiveCat(e.target.id.replace("cat-", ""));
+                }
+            },
+            { rootMargin: "-130px 0px -65% 0px" }
+        );
+        ids.forEach((id) => {
+            const el = document.getElementById(`cat-${id}`);
+            if (el) obs.observe(el);
+        });
+        return () => obs.disconnect();
+    }, [groupKey]);
+
     const shownTable = table || cart.tableNo;
     const diets: { key: Diet; label: string }[] = [
         { key: "all", label: t("all") },
@@ -55,15 +77,19 @@ export default function MenuClient({
     ];
 
     return (
-        <div className="px-4 pb-40 pt-4">
-            {shownTable && (
-                <p className="mb-3 inline-block rounded-full bg-accent/30 px-4 py-1.5 text-sm font-bold">
-                    🪑 {t("table_label", { n: shownTable })}
-                </p>
-            )}
+        <div className="pb-44">
+            {/* GREEN TOP BLOCK */}
+            <div className="bg-brand px-4 pb-4 pt-4 text-cream md:mt-4 md:rounded-3xl">
+                <div className="flex items-center justify-between gap-3">
+                    <h1 className="text-3xl font-bold">{t("menu")}</h1>
+                    {shownTable && (
+                        <span className="rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-ink">
+                            🪑 {t("table_label", { n: shownTable })}
+                        </span>
+                    )}
+                </div>
 
-            <div className="space-y-3">
-                <div>
+                <div className="mt-3">
                     <label htmlFor="menu-search" className="sr-only">
                         {t("search")}
                     </label>
@@ -73,19 +99,20 @@ export default function MenuClient({
                         value={q}
                         onChange={(e) => setQ(e.target.value)}
                         placeholder={t("search")}
-                        className="input"
+                        className="input !rounded-full !border-0 px-5 text-ink"
                         autoComplete="off"
                     />
                 </div>
-                <div className="flex gap-2" role="group" aria-label={t("veg")}>
+
+                <div className="mt-3 flex gap-2" role="group" aria-label={t("veg")}>
                     {diets.map((d) => (
                         <button
                             key={d.key}
                             onClick={() => setDiet(d.key)}
                             aria-pressed={diet === d.key}
-                            className={`min-h-[44px] rounded-full border px-5 text-sm font-semibold ${diet === d.key
-                                    ? "border-primary bg-primary text-white"
-                                    : "border-stone-300 bg-white text-stone-800"
+                            className={`min-h-[44px] rounded-full px-5 text-sm font-bold ${diet === d.key
+                                ? "bg-accent text-ink"
+                                : "border border-white/30 bg-white/10 text-cream"
                                 }`}
                         >
                             {d.label}
@@ -94,71 +121,92 @@ export default function MenuClient({
                 </div>
             </div>
 
-            {groups.length > 0 && (
-                <nav
-                    aria-label={t("menu")}
-                    className="sticky top-[61px] z-20 -mx-4 mt-3 flex gap-2 overflow-x-auto bg-cream/95 px-4 py-2 backdrop-blur"
-                >
-                    {groups.map(({ c }) => (
-                        <a
-                            key={c.id}
-                            href={`#cat-${c.id}`}
-                            className="flex min-h-[44px] shrink-0 items-center rounded-full border border-stone-300 bg-white px-5 text-sm font-semibold hover:border-primary hover:text-primary"
-                        >
-                            {pick(c.name_en, c.name_ur)}
-                        </a>
-                    ))}
-                </nav>
-            )}
+            <div className="px-4">
+                {/* CATEGORY TABS */}
+                {groups.length > 0 && (
+                    <nav
+                        aria-label={t("menu")}
+                        className="no-scrollbar sticky top-[61px] z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-amber-900/10 bg-cream px-4"
+                    >
+                        {groups.map(({ c }) => {
+                            const active = activeCat === c.id;
+                            return (
+                                <a
+                                    key={c.id}
+                                    href={`#cat-${c.id}`}
+                                    onClick={() => setActiveCat(c.id)}
+                                    aria-current={active ? "true" : undefined}
+                                    className={`flex min-h-[50px] shrink-0 items-center border-b-4 px-4 text-base font-semibold ${active ? "border-primary text-primary" : "border-transparent text-stone-700"
+                                        }`}
+                                >
+                                    {pick(c.name_en, c.name_ur)}
+                                </a>
+                            );
+                        })}
+                    </nav>
+                )}
 
-            {items.length === 0 ? (
-                <div className="card mt-6 p-8 text-center text-stone-600">
-                    <div className="mb-2 text-4xl" aria-hidden>
-                        🍽️
+                {/* ITEMS */}
+                {items.length === 0 ? (
+                    <div className="card mt-6 p-8 text-center text-stone-600">
+                        <div className="mb-2 text-4xl" aria-hidden>
+                            🍽️
+                        </div>
+                        {t("no_items")}
                     </div>
-                    {t("no_items")}
-                </div>
-            ) : filtered.length === 0 ? (
-                <div className="card mt-6 p-8 text-center text-stone-600">
-                    <div className="mb-2 text-4xl" aria-hidden>
-                        🔍
+                ) : filtered.length === 0 ? (
+                    <div className="card mt-6 p-8 text-center text-stone-600">
+                        <div className="mb-2 text-4xl" aria-hidden>
+                            🔍
+                        </div>
+                        {t("no_results")}
                     </div>
-                    {t("no_results")}
-                </div>
-            ) : (
-                <div className="mt-4 space-y-8">
-                    {groups.map(({ c, list }) => (
-                        <section key={c.id} id={`cat-${c.id}`} className="scroll-mt-32" aria-labelledby={`h-${c.id}`}>
-                            <h2 id={`h-${c.id}`} className="mb-3 text-xl font-bold">
-                                {pick(c.name_en, c.name_ur)}
-                            </h2>
+                ) : (
+                    <div className="mt-4 space-y-8">
+                        {groups.map(({ c, list }) => (
+                            <section
+                                key={c.id}
+                                id={`cat-${c.id}`}
+                                className="scroll-mt-32"
+                                aria-labelledby={`h-${c.id}`}
+                            >
+                                <h2 id={`h-${c.id}`} className="mb-3 text-2xl font-bold">
+                                    {pick(c.name_en, c.name_ur)}
+                                </h2>
+                                <div className="grid gap-3 md:grid-cols-2">
+                                    {list.map((i) => (
+                                        <MenuItemCard key={i.id} item={i} currency={currency} />
+                                    ))}
+                                </div>
+                            </section>
+                        ))}
+                        {loose.length > 0 && (
                             <div className="grid gap-3 md:grid-cols-2">
-                                {list.map((i) => (
+                                {loose.map((i) => (
                                     <MenuItemCard key={i.id} item={i} currency={currency} />
                                 ))}
                             </div>
-                        </section>
-                    ))}
-                    {loose.length > 0 && (
-                        <div className="grid gap-3 md:grid-cols-2">
-                            {loose.map((i) => (
-                                <MenuItemCard key={i.id} item={i} currency={currency} />
-                            ))}
-                        </div>
-                    )}
-                </div>
-            )}
+                        )}
+                    </div>
+                )}
+            </div>
 
+            {/* CART PILL */}
             {cart.hydrated && cart.count > 0 && (
                 <Link
                     href="/checkout"
-                    className="fixed inset-x-4 bottom-[72px] z-30 mx-auto flex min-h-[56px] max-w-xl items-center justify-between rounded-2xl bg-primary px-5 text-white shadow-lg md:bottom-6"
+                    className="fixed inset-x-4 bottom-[78px] z-30 mx-auto flex min-h-[58px] max-w-xl items-center justify-between rounded-2xl bg-primary px-5 text-white shadow-lg active:scale-[0.98] md:bottom-6"
                 >
                     <span className="flex items-center gap-2 font-bold">
                         <IconCart className="h-6 w-6" />
                         {t("view_cart")} · {t("items_count", { n: cart.count })}
                     </span>
-                    <span className="font-extrabold">{formatPrice(cart.subtotal, currency)}</span>
+                    <span className="flex items-center gap-2 font-extrabold">
+                        {formatPrice(cart.subtotal, currency)}
+                        <span aria-hidden className="rtl:rotate-180">
+                            ›
+                        </span>
+                    </span>
                 </Link>
             )}
         </div>

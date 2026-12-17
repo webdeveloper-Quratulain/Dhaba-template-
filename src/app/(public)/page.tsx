@@ -8,7 +8,9 @@ import { SITE } from "@/config/site";
 import OpenBadge from "@/components/public/OpenBadge";
 import SpecialBanner from "@/components/public/SpecialBanner";
 import MenuItemCard from "@/components/public/MenuItemCard";
-import { IconPhone, IconPin } from "@/components/ui/Icons";
+import DishArt from "@/components/public/DishArt";
+import { DiamondStrip, Skyline } from "@/components/public/Decor";
+import { IconCart, IconPhone, IconPin } from "@/components/ui/Icons";
 
 export default async function HomePage() {
     const eatery = await getEatery();
@@ -47,6 +49,9 @@ export default async function HomePage() {
                 : undefined,
     };
 
+    const roundBtn =
+        "flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-amber-900/15 bg-white text-brand shadow-sm active:scale-95";
+
     return (
         <>
             <script
@@ -55,65 +60,71 @@ export default async function HomePage() {
             />
 
             {/* HERO */}
-            <section className="relative isolate overflow-hidden bg-gradient-to-br from-primary to-primary/80 text-white md:mt-4 md:rounded-3xl">
-                {eatery.hero_url && (
-                    <>
-                        <Image
-                            src={eatery.hero_url}
-                            alt=""
-                            fill
-                            priority
-                            sizes="(min-width: 1024px) 1024px, 100vw"
-                            className="-z-10 object-cover"
-                        />
-                        <div className="absolute inset-0 -z-10 bg-black/55" />
-                    </>
-                )}
-                <div className="flex flex-col items-start gap-4 px-5 py-10 md:px-10 md:py-16">
-                    {eatery.logo_url && (
-                        <Image
-                            src={eatery.logo_url}
-                            alt={name}
-                            width={72}
-                            height={72}
-                            className="h-[72px] w-[72px] rounded-2xl bg-white object-cover"
-                        />
-                    )}
-                    <h1 className="text-3xl font-bold leading-tight md:text-5xl">{name}</h1>
-                    {tagline && <p className="text-lg text-white/90 md:text-xl">{tagline}</p>}
+            <section className="overflow-hidden bg-brand text-cream md:mt-4 md:rounded-3xl">
+                <div className="px-5 pt-8 text-center md:pt-12">
+                    <h1 className="text-4xl font-bold leading-tight md:text-6xl">{name}</h1>
 
-                    <OpenBadge hours={eatery.hours} timezone={eatery.timezone} />
-
-                    {!eatery.accepting_orders && (
-                        <p className="rounded-xl bg-black/40 px-3 py-2 text-sm">{t("not_accepting")}</p>
+                    {tagline && (
+                        <p className="mt-2 flex items-center justify-center gap-3 text-base text-cream/90 md:text-xl">
+                            <span aria-hidden className="h-px w-8 bg-accent md:w-16" />
+                            <span>{tagline}</span>
+                            <span aria-hidden className="h-px w-8 bg-accent md:w-16" />
+                        </p>
                     )}
 
-                    <div className="mt-2 flex w-full flex-wrap gap-3">
-                        <Link href="/menu" className="btn bg-white text-primary hover:bg-cream">
-                            {t("order_now")}
-                        </Link>
-                        {call && (
-                            <a href={call} className="btn border-2 border-white text-white hover:bg-white/10">
-                                <IconPhone className="h-5 w-5" />
-                                {t("call_now")}
-                            </a>
-                        )}
-                        {directions && (
-                            <a
-                                href={directions}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn border-2 border-white text-white hover:bg-white/10"
-                            >
-                                <IconPin className="h-5 w-5" />
-                                {t("directions")}
-                            </a>
+                    <div className="mt-4 flex flex-col items-center gap-2">
+                        <OpenBadge hours={eatery.hours} timezone={eatery.timezone} />
+                        {!eatery.accepting_orders && (
+                            <p className="rounded-xl bg-black/30 px-3 py-2 text-sm">{t("not_accepting")}</p>
                         )}
                     </div>
                 </div>
+
+                <div className="relative mx-auto mt-8 flex max-w-[640px] justify-center">
+                    <Skyline className="absolute inset-x-0 bottom-0 h-auto w-full text-black/25" />
+                    <div className="relative h-[210px] w-[280px] overflow-hidden rounded-t-full bg-accent md:h-[280px] md:w-[380px]">
+                        {eatery.hero_url ? (
+                            <Image
+                                src={eatery.hero_url}
+                                alt={name}
+                                fill
+                                priority
+                                sizes="(min-width: 768px) 380px, 280px"
+                                className="object-cover"
+                            />
+                        ) : (
+                            <DishArt className="h-full w-full" />
+                        )}
+                    </div>
+                </div>
+                <DiamondStrip className="text-accent" />
             </section>
 
-            <div className="space-y-8 px-4 py-6">
+            <div className="space-y-6 px-4 py-5">
+                {/* ACTIONS */}
+                <div className="flex items-center gap-3">
+                    <Link href="/menu" className="btn btn-primary !min-h-[52px] flex-1 text-lg">
+                        <IconCart className="h-6 w-6" />
+                        {t("order_now")}
+                    </Link>
+                    {directions && (
+                        <a
+                            href={directions}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={t("directions")}
+                            className={roundBtn}
+                        >
+                            <IconPin className="h-6 w-6" />
+                        </a>
+                    )}
+                    {call && (
+                        <a href={call} aria-label={t("call_now")} className={roundBtn}>
+                            <IconPhone className="h-6 w-6" />
+                        </a>
+                    )}
+                </div>
+
                 {/* TODAY'S SPECIAL */}
                 {specials.length > 0 && (
                     <div className="space-y-3">
@@ -125,12 +136,12 @@ export default async function HomePage() {
 
                 {/* CATEGORIES */}
                 {categories.length > 0 && (
-                    <nav aria-label={t("menu")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+                    <nav aria-label={t("menu")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
                         {categories.map((c) => (
                             <Link
                                 key={c.id}
                                 href={`/menu#cat-${c.id}`}
-                                className="flex min-h-[44px] shrink-0 items-center rounded-full border border-stone-300 bg-white px-5 text-sm font-semibold hover:border-primary hover:text-primary"
+                                className="flex min-h-[46px] shrink-0 items-center rounded-full border border-amber-900/10 bg-white px-6 text-base font-semibold text-ink shadow-sm"
                             >
                                 {pick(lang, c.name_en, c.name_ur)}
                             </Link>
@@ -141,11 +152,11 @@ export default async function HomePage() {
                 {/* POPULAR */}
                 <section aria-labelledby="popular-h">
                     <div className="mb-3 flex items-center justify-between">
-                        <h2 id="popular-h" className="text-xl font-bold">
+                        <h2 id="popular-h" className="text-2xl font-bold">
                             {t("popular")}
                         </h2>
                         <Link href="/menu" className="py-2 font-semibold text-primary">
-                            {t("see_all")}
+                            {t("see_all")} →
                         </Link>
                     </div>
 

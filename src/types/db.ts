@@ -26,6 +26,7 @@ export interface Eatery {
     hero_url: string | null;
     primary_color: string;
     accent_color: string;
+    brand_color: string;
     phone: string | null;
     whatsapp: string | null;
     address_en: string | null;

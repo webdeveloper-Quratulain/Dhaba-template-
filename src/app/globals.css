@@ -4,10 +4,14 @@
 
 :root {
   /* RGB triplets so Tailwind opacity works. Overridden per eatery in layout. */
-  --c-primary: 194 65 12;
-  --c-accent: 245 158 11;
-  --c-cream: 255 247 237;
-  --c-ink: 41 37 36;
+  --c-primary: 204 74 18;
+  /* orange: buttons and prices */
+  --c-accent: 242 163 58;
+  /* gold: highlights */
+  --c-brand: 15 61 46;
+  /* deep green: header and navigation */
+  --c-cream: 255 246 230;
+  --c-ink: 42 26 18;
 }
 
 html {
@@ -25,13 +29,26 @@ html[dir="rtl"] body {
   line-height: 1.9;
 }
 
+/* Serif headings on the customer website only (the admin panel keeps the plain font) */
+.public-site h1,
+.public-site h2,
+.public-site h3 {
+  font-family: var(--font-display), var(--font-urdu), Georgia, serif;
+}
+
+html[dir="rtl"] .public-site h1,
+html[dir="rtl"] .public-site h2,
+html[dir="rtl"] .public-site h3 {
+  font-family: var(--font-urdu), serif;
+}
+
 @layer components {
   .btn {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 py-2 text-base font-semibold transition active:scale-95 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5 py-2 text-base font-semibold transition active:scale-95 disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply bg-primary text-white hover:opacity-90;
+    @apply bg-primary text-white shadow-sm hover:opacity-90;
   }
 
   .btn-outline {
@@ -43,11 +60,11 @@ html[dir="rtl"] body {
   }
 
   .input {
-    @apply min-h-[48px] w-full rounded-xl border border-stone-300 bg-white px-4 py-2 text-base placeholder:text-stone-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30;
+    @apply min-h-[48px] w-full rounded-2xl border border-amber-900/20 bg-white px-4 py-2 text-base placeholder:text-stone-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30;
   }
 
   .card {
-    @apply rounded-2xl border border-stone-200 bg-white shadow-sm;
+    @apply rounded-3xl border border-amber-900/10 bg-white shadow-sm;
   }
 
   .label {
@@ -59,4 +76,12 @@ html[dir="rtl"] body {
   .no-print {
     display: none !important;
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

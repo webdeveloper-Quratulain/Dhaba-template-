@@ -81,7 +81,7 @@ export default function OrderTracker(p: Props) {
                                 >
                                     <span
                                         aria-hidden
-                                        className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${done ? "bg-primary text-white" : "bg-stone-200 text-stone-600"
+                                        className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${done ? "bg-brand text-white" : "bg-stone-200 text-stone-600"
                                             }`}
                                     >
                                         {done ? "✓" : i + 1}

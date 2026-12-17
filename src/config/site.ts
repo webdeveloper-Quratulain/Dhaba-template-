@@ -11,14 +11,13 @@ function cleanUrl(v: string | undefined): string {
 export const SITE = {
     slug: (process.env.EATERY_SLUG || "dhaba-al-madina").trim(),
     url: cleanUrl(process.env.NEXT_PUBLIC_SITE_URL),
-    defaultPrimary: "#C2410C",
-    defaultAccent: "#F59E0B",
-    cream: "255 247 237",
-    ink: "41 37 36",
+    defaultPrimary: "#CC4A12",
+    defaultAccent: "#F2A33A",
+    defaultBrand: "#0F3D2E",
 };
 
 /** "#C2410C" -> "194 65 12" (for Tailwind CSS variables) */
-export function hexToRgbTriplet(hex: string, fallback = "194 65 12"): string {
+export function hexToRgbTriplet(hex: string, fallback = "204 74 18"): string {
     const m = /^#?([0-9a-f]{6})$/i.exec((hex || "").trim());
     if (!m) return fallback;
     const n = parseInt(m[1], 16);

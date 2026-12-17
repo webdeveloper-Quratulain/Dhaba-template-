@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties, ReactNode } from "react";
-import { Inter, Noto_Naskh_Arabic } from "next/font/google";
+import { Inter, Noto_Naskh_Arabic, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { getEatery } from "@/lib/data";
 import { getLang } from "@/lib/i18n/getLang";
@@ -15,6 +15,12 @@ const naskh = Noto_Naskh_Arabic({
   subsets: ["arabic"],
   weight: ["400", "600", "700"],
   variable: "--font-urdu",
+  display: "swap",
+});
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -70,7 +76,7 @@ export async function generateViewport(): Promise<Viewport> {
   return {
     width: "device-width",
     initialScale: 1,
-    themeColor: eatery?.primary_color ?? SITE.defaultPrimary,
+    themeColor: eatery?.brand_color ?? SITE.defaultBrand,
   };
 }
 
@@ -107,14 +113,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   const style = {
     "--c-primary": hexToRgbTriplet(eatery?.primary_color ?? SITE.defaultPrimary),
-    "--c-accent": hexToRgbTriplet(eatery?.accent_color ?? SITE.defaultAccent, "245 158 11"),
+    "--c-accent": hexToRgbTriplet(eatery?.accent_color ?? SITE.defaultAccent, "242 163 58"),
+    "--c-brand": hexToRgbTriplet(eatery?.brand_color ?? SITE.defaultBrand, "15 61 46"),
   } as CSSProperties;
 
   return (
     <html
       lang={lang}
       dir={lang === "ur" ? "rtl" : "ltr"}
-      className={`${inter.variable} ${naskh.variable}`}
+      className={`${inter.variable} ${naskh.variable} ${playfair.variable}`}
       style={style}
     >
       <body>

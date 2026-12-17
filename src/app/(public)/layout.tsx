@@ -12,7 +12,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     const lang = getLang(eatery.default_lang);
 
     return (
-        <>
+        <div className="public-site">
             <a
                 href="#main"
                 className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2"
@@ -26,6 +26,6 @@ export default async function PublicLayout({ children }: { children: ReactNode }
             </main>
             <Footer eatery={eatery} lang={lang} />
             <BottomNav />
-        </>
+        </div>
     );
 }

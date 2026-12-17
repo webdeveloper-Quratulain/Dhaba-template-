@@ -14,10 +14,23 @@ export default function PwaClient() {
     const [offline, setOffline] = useState(false);
     const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
 
-    // Service worker (production only, so it never confuses local development)
+
+    // Service worker: only in production. In development, remove any old one.
     useEffect(() => {
-        if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+        if (!("serviceWorker" in navigator)) return;
+        if (process.env.NODE_ENV === "production") {
             navigator.serviceWorker.register("/sw.js").catch(() => { });
+        } else {
+            navigator.serviceWorker
+                .getRegistrations()
+                .then((list) => list.forEach((r) => r.unregister()))
+                .catch(() => { });
+            if ("caches" in window) {
+                caches
+                    .keys()
+                    .then((keys) => keys.forEach((k) => caches.delete(k)))
+                    .catch(() => { });
+            }
         }
     }, []);
 

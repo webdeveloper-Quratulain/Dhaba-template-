@@ -30,31 +30,37 @@ export default function Header({
     const pathname = usePathname();
     const { count, hydrated } = useCart();
     const name = pick(nameEn, nameUr);
+    const onHome = pathname === "/";
 
     const isActive = (href: string) =>
         href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
     return (
-        <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-white/10 bg-brand text-cream">
             <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2">
-                <Link href="/" className="flex min-w-0 items-center gap-2" aria-label={name}>
+                <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={name}>
                     {logoUrl ? (
                         <Image
                             src={logoUrl}
                             alt=""
-                            width={40}
-                            height={40}
-                            className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                            width={44}
+                            height={44}
+                            className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-accent"
                         />
                     ) : (
                         <span
                             aria-hidden
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-white"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl font-bold text-accent ring-2 ring-accent font-display"
                         >
                             {nameEn.charAt(0)}
                         </span>
                     )}
-                    <span className="truncate text-lg font-bold">{name}</span>
+                    <span
+                        className={`truncate text-lg font-bold font-display ${onHome ? "sr-only md:not-sr-only" : ""
+                            }`}
+                    >
+                        {name}
+                    </span>
                 </Link>
 
                 <nav className="ms-auto hidden items-center gap-1 md:flex" aria-label="Main">
@@ -63,7 +69,9 @@ export default function Header({
                             key={l.href}
                             href={l.href}
                             aria-current={isActive(l.href) ? "page" : undefined}
-                            className={`rounded-lg px-3 py-2 text-sm font-semibold ${isActive(l.href) ? "bg-primary/10 text-primary" : "text-stone-700 hover:bg-stone-100"
+                            className={`rounded-lg px-3 py-2 text-sm font-semibold ${isActive(l.href)
+                                ? "bg-white/10 text-accent"
+                                : "text-cream/85 hover:bg-white/10"
                                 }`}
                         >
                             {t(l.key)}
@@ -71,7 +79,7 @@ export default function Header({
                     ))}
                     <Link
                         href="/checkout"
-                        className="relative ms-1 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white"
+                        className="relative ms-1 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-white"
                     >
                         <IconCart className="h-5 w-5" />
                         {t("cart")}
